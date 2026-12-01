@@ -1104,7 +1104,7 @@ function listFor(g,tab){
   if(tab==='waiting')return Q.filter(r=>ballWith(r)&&ballWith(r)!==S.view).sort(byRecent);
   return Q.filter(r=>tabOf(r)===tab).sort(byRecent);
 }
-const groupBadge=g=>listFor(g,'answer').length+S.requests.filter(r=>r.type===g&&unread(r)).length;
+const groupBadge=g=>listFor(g,'answer').length; // unread updates show on their own tab, not here
 
 /* ===== actions ===== */
 function ev(r,t,o){const e={req:r.id,at:ts(),ms:Date.now()*100+(SEQN++%100),by:S.view,name:S.view==='auto'||!ME?'':(ME.name||ME.email),t,...(o||{})};S.ev.push(e);BUF.push(e);r.lastAt=e.at;r.lastMs=e.ms;r.lastT=t;r.lastBy=S.view;r.lastName=e.name;if(S.view==='production'&&e.name)r.answeredBy=e.name;return e;}
@@ -1481,7 +1481,7 @@ function recordHeaderHTML(r){
 function detailHTML(r){
   const gone=BY_SO[r.so].gone?'<div class="notice" data-k="gone">Off the NetSuite backlog (shipped or closed)</div>':BY_SO[r.so].held?'<div class="notice" data-k="gone">On hold in NetSuite (or no Ship Date), so it is not in the backlog</div>':'';
   const viewer=S.view==='viewer';
-  const canWithdraw=isSales()&&(['submitted','acknowledged','alternative'].includes(r.status)||COMMITTED.includes(r.status));
+  const canWithdraw=(isSales()||!!(ME&&ME.admin))&&(!!ballWith(r)||COMMITTED.includes(r.status));
   /* data-fresh = always redraw (keeps answer forms behaving exactly as before) */
   return `${recordHeaderHTML(r)}
   <div class="tp-scroll" id="tps" data-k="tps" data-deep tabindex="-1"><div class="tp-col" data-k="col" data-deep>${gone}${viewer?'':`<div data-k="recip">${recipLine(r)}</div>`}${threadHTML(r)}${viewer?'':`<div data-k="turn" data-fresh>${turnHTML(r)}</div>`}${schedImpactHTML(r)}</div></div>
